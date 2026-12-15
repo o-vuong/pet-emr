@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WeightUnit {
+  LB
+  KG
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum ContactRole {
+  PRIMARY_VET
+  SPECIALIST
+  EMERGENCY
+  GROOMER
+  SITTER
+  BOARDING
+  INSURANCE
+  PHARMACY
+  OTHER
+}
+
+enum MedFrequency {
+  ONCE
+  DAILY
+  TWICE_DAILY
+  THREE_TIMES_DAILY
+  WEEKLY
+  EVERY_2_WEEKS
+  MONTHLY
+  EVERY_3_MONTHS
+  AS_NEEDED
+}
+
+enum VisitType {
+  WELLNESS
+  SICK
+  EMERGENCY
+  DENTAL
+  SURGERY
+  FOLLOW_UP
+  VACCINATION
+  GROOMING
+  OTHER
+}
+
+enum ConditionKind {
+  ALLERGY
+  CHRONIC
+  ACUTE
+  INJURY
+  OTHER
+}
+
+enum ConditionStatus {
+  ACTIVE
+  MANAGED
+  RESOLVED
+}
+
+enum Severity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum DocumentCategory {
+  LAB_REPORT
+  INVOICE
+  VACCINE_CERTIFICATE
+  IMAGING
+  PRESCRIPTION
+  INSURANCE
+  PHOTO
+  OTHER
+}
+
+enum Repeat {
+  NONE
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String
+  passwordHash  String
+  weightUnit    WeightUnit @default(LB)
+  dueSoonDays   Int        @default(30)
+  calendarToken String     @unique @default(cuid())
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  sessions  Session[]
+  pets      Pet[]
+  contacts  Contact[]
+  documents Document[]
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Pet {
+  id                String    @id @default(cuid())
+  ownerId           String
+  name              String
+  species           String
+  breed             String?
+  sex               Sex       @default(UNKNOWN)
+  neutered          Boolean   @default(false)
+  dateOfBirth       DateTime? @db.Date
+  color             String?
+  microchip         String?
+  insuranceProvider String?
+  insurancePolicy   String?
+  feeding           String?
+  notes             String?
+  primaryVetId      String?
+  photoDocumentId   String?   @unique
+  shareToken        String?   @unique
+  archivedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  primaryVet   Contact?       @relation("PrimaryVet", fields: [primaryVetId], references: [id], onDelete: SetNull)
+  photo        Document?      @relation("PetPhoto", fields: [photoDocumentId], references: [id], onDelete: SetNull)
+  vaccinations Vaccination[]
+  medications  Medication[]
+  visits       Visit[]
+  weights      WeightEntry[]
+  conditions   Condition[]
+  labResults   LabResult[]
+  documents    Document[]
+  reminders    Reminder[]
+
+  @@index([ownerId])
+}
+
+model Contact {
+  id        String      @id @default(cuid())
+  ownerId   String
+  role      ContactRole
+  name      String
+  clinic    String?
+  phone     String?
+  email     String?
+  address   String?
+  website   String?
+  notes     String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  owner        User  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  primaryVetOf Pet[] @relation("PrimaryVet")
+
+  @@index([ownerId])
+}
+
+model Vaccination {
+  id           String    @id @default(cuid())
+  petId        String
+  name         String
+  dateGiven    DateTime  @db.Date
+  nextDue      DateTime? @db.Date
+  lotNumber    String?
+  manufacturer String?
+  clinic       String?
+  veterinarian String?
+  notes        String?
+  createdAt    DateTime  @default(now())
+  pet          Pet       @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, name])
+}
+
+model Medication {
+  id               String           @id @default(cuid())
+  petId            String
+  name             String
+  purpose          String?
+  dose             String?
+  route            String?
+  frequency        MedFrequency
+  startDate        DateTime         @db.Date
+  endDate          DateTime?        @db.Date
+  prescribedBy     String?
+  pharmacy         String?
+  refillsRemaining Int?
+  preventive       Boolean          @default(false)
+  notes            String?
+  createdAt        DateTime         @default(now())
+  pet              Pet              @relation(fields: [petId], references: [id], onDelete: Cascade)
+  doses            MedicationDose[]
+
+  @@index([petId])
+}
+
+model MedicationDose {
+  id           String     @id @default(cuid())
+  medicationId String
+  givenAt      DateTime
+  notes        String?
+  medication   Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@index([medicationId, givenAt])
+}
+
+model Visit {
+  id           String    @id @default(cuid())
+  petId        String
+  date         DateTime  @db.Date
+  type         VisitType
+  reason       String
+  clinic       String?
+  veterinarian String?
+  diagnosis    String?
+  treatment    String?
+  notes        String?
+  costCents    Int?
+  followUpDate DateTime? @db.Date
+  createdAt    DateTime  @default(now())
+  pet          Pet       @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, date])
+}
+
+model WeightEntry {
+  id        String   @id @default(cuid())
+  petId     String
+  date      DateTime @db.Date
+  weightKg  Float
+  notes     String?
+  createdAt DateTime @default(now())
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, date])
+}
+
+model Condition {
+  id           String          @id @default(cuid())
+  petId        String
+  name         String
+  kind         ConditionKind
+  status       ConditionStatus @default(ACTIVE)
+  severity     Severity?
+  onsetDate    DateTime?       @db.Date
+  resolvedDate DateTime?       @db.Date
+  reaction     String?
+  notes        String?
+  createdAt    DateTime        @default(now())
+  pet          Pet             @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId])
+}
+
+model LabResult {
+  id        String   @id @default(cuid())
+  petId     String
+  date      DateTime @db.Date
+  panel     String?
+  test      String
+  value     Float
+  unit      String?
+  refLow    Float?
+  refHigh   Float?
+  notes     String?
+  createdAt DateTime @default(now())
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, test, date])
+}
+
+model Document {
+  id         String           @id @default(cuid())
+  ownerId    String
+  petId      String
+  title      String
+  category   DocumentCategory @default(OTHER)
+  date       DateTime?        @db.Date
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  storageKey String           @unique
+  createdAt  DateTime         @default(now())
+  owner      User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  pet        Pet              @relation(fields: [petId], references: [id], onDelete: Cascade)
+  photoOf    Pet?             @relation("PetPhoto")
+
+  @@index([petId])
+}
+
+model Reminder {
+  id        String    @id @default(cuid())
+  petId     String
+  title     String
+  dueDate   DateTime  @db.Date
+  repeat    Repeat    @default(NONE)
+  notes     String?
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+  pet       Pet       @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, dueDate])
+}
