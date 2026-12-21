@@ -4,7 +4,7 @@ import { documentCategoryEnum, optDate } from '~/lib/schemas'
 import { toDbDate } from '~/lib/dates'
 import { userFromRequest } from '~/server/auth'
 import { prisma } from '~/server/db'
-import { ALLOWED_TYPES, MAX_UPLOAD_BYTES, putFile } from '~/server/storage'
+import { ALLOWED_TYPES, MAX_STORAGE_BYTES, MAX_UPLOAD_BYTES, putFile, removeStoredFiles } from '~/server/storage'
 
 const fail = (status: number, error: string) => Response.json({ error }, { status })
 
@@ -32,6 +32,8 @@ export const Route = createFileRoute('/api/pets/$petId/documents')({
         const title = String(form.get('title') ?? '').trim().slice(0, 120) || file.name.slice(0, 120)
         if (!category.success || !date.success) return fail(400, 'Check the category and date.')
 
+        const used = await prisma.document.aggregate({ where: { ownerId: user.id }, _sum: { sizeBytes: true } })
+        if ((used._sum.sizeBytes ?? 0) + file.size > MAX_STORAGE_BYTES) return fail(413, 'Your document storage is full. Delete some files first.')
         const storageKey = randomBytes(16).toString('hex')
         await putFile(storageKey, file)
         const doc = await prisma.document.create({
@@ -39,6 +41,9 @@ export const Route = createFileRoute('/api/pets/$petId/documents')({
             ownerId: user.id, petId: pet.id, title, category: category.data, date: date.data ? toDbDate(date.data) : null,
             fileName: file.name.replace(/[^\w.\- ()]+/g, '_').slice(0, 160) || 'file', mimeType: file.type, sizeBytes: file.size, storageKey,
           },
+        }).catch(async (err: unknown) => {
+          await removeStoredFiles([storageKey])
+          throw err
         })
         if (form.get('setAsPhoto') === 'true' && file.type.startsWith('image/')) {
           await prisma.pet.update({ where: { id: pet.id }, data: { photoDocumentId: doc.id } })

@@ -7,4 +7,7 @@ export interface FileStore {
   remove(key: string): Promise<void>
 }
 
+/** auth: sign-in and sign-up per address. account: password tries per account. web: all requests per address. */
+export type LimitName = 'auth' | 'account' | 'web'
+
 export type { PrismaClient }

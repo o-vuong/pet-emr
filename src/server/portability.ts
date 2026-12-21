@@ -30,45 +30,48 @@ export async function buildExport(userId: string) {
 
 // ---------- import ----------
 
-const s = z.string().nullish().transform((v) => (v && v.trim() ? v.trim() : null))
+// Generous for a real backup, small enough that a crafted file cannot fill the database.
+const MAX_ROWS = 5000
+const name = z.string().min(1).max(300)
+const s = z.string().max(5000).nullish().transform((v) => (v && v.trim() ? v.trim() : null))
 const date = z.string().nullish().transform((v) => (v && isIsoDate(v) ? v : null))
 const num = z.number().finite().nullish().transform((v) => v ?? null)
-const arr = <T extends z.ZodTypeAny>(t: T) => z.array(t).nullish().transform((v) => v ?? [])
+const arr = <T extends z.ZodTypeAny>(t: T) => z.array(t).max(MAX_ROWS).nullish().transform((v) => v ?? [])
 const pick = <T extends string>(vals: readonly T[], fallback: T) => z.string().nullish().transform((v) => (vals.includes(v as T) ? (v as T) : fallback))
 
 const appPet = z.object({
-  name: z.string().min(1),
+  name,
   species: s,
   breed: s, sex: pick(['MALE', 'FEMALE', 'UNKNOWN'] as const, 'UNKNOWN'), neutered: z.boolean().nullish(), dateOfBirth: date,
   color: s, microchip: s, insuranceProvider: s, insurancePolicy: s, feeding: s, notes: s, archived: z.boolean().nullish(),
-  vaccinations: arr(z.object({ name: z.string().min(1), dateGiven: date, nextDue: date, lotNumber: s, manufacturer: s, clinic: s, veterinarian: s, notes: s })),
+  vaccinations: arr(z.object({ name, dateGiven: date, nextDue: date, lotNumber: s, manufacturer: s, clinic: s, veterinarian: s, notes: s })),
   medications: arr(z.object({
-    name: z.string().min(1), purpose: s, dose: s, route: s,
+    name, purpose: s, dose: s, route: s,
     frequency: pick(['ONCE', 'DAILY', 'TWICE_DAILY', 'THREE_TIMES_DAILY', 'WEEKLY', 'EVERY_2_WEEKS', 'MONTHLY', 'EVERY_3_MONTHS', 'AS_NEEDED'] as const, 'AS_NEEDED'),
     startDate: date, endDate: date, prescribedBy: s, pharmacy: s, refillsRemaining: num, preventive: z.boolean().nullish(), notes: s,
     doses: arr(z.object({ givenAt: z.string(), notes: s })),
   })),
   visits: arr(z.object({
     date: date, type: pick(['WELLNESS', 'SICK', 'EMERGENCY', 'DENTAL', 'SURGERY', 'FOLLOW_UP', 'VACCINATION', 'GROOMING', 'OTHER'] as const, 'OTHER'),
-    reason: z.string().min(1), clinic: s, veterinarian: s, diagnosis: s, treatment: s, notes: s, costCents: num, followUpDate: date,
+    reason: name, clinic: s, veterinarian: s, diagnosis: s, treatment: s, notes: s, costCents: num, followUpDate: date,
   })),
   weights: arr(z.object({ date: date, weightKg: z.number().positive(), notes: s })),
   conditions: arr(z.object({
-    name: z.string().min(1), kind: pick(['ALLERGY', 'CHRONIC', 'ACUTE', 'INJURY', 'OTHER'] as const, 'OTHER'),
+    name, kind: pick(['ALLERGY', 'CHRONIC', 'ACUTE', 'INJURY', 'OTHER'] as const, 'OTHER'),
     status: pick(['ACTIVE', 'MANAGED', 'RESOLVED'] as const, 'ACTIVE'), severity: z.enum(['MILD', 'MODERATE', 'SEVERE']).nullish(),
     onsetDate: date, resolvedDate: date, reaction: s, notes: s,
   })),
-  labs: arr(z.object({ date: date, panel: s, test: z.string().min(1), value: z.number().finite(), unit: s, refLow: num, refHigh: num, notes: s })),
-  reminders: arr(z.object({ title: z.string().min(1), dueDate: date, repeat: pick(['NONE', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY'] as const, 'NONE'), notes: s, doneAt: s })),
+  labs: arr(z.object({ date: date, panel: s, test: name, value: z.number().finite(), unit: s, refLow: num, refHigh: num, notes: s })),
+  reminders: arr(z.object({ title: name, dueDate: date, repeat: pick(['NONE', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY'] as const, 'NONE'), notes: s, doneAt: s })),
 })
 
 const appExport = z.object({
   format: z.literal(EXPORT_FORMAT),
   contacts: arr(z.object({
     role: pick(['PRIMARY_VET', 'SPECIALIST', 'EMERGENCY', 'GROOMER', 'SITTER', 'BOARDING', 'INSURANCE', 'PHARMACY', 'OTHER'] as const, 'OTHER'),
-    name: z.string().min(1), clinic: s, phone: s, email: s, address: s, website: s, notes: s,
+    name, clinic: s, phone: s, email: s, address: s, website: s, notes: s,
   })),
-  pets: z.array(appPet).min(1),
+  pets: z.array(appPet).min(1).max(100),
 })
 
 // Backup format of the earlier single-page Pet Health Record (localStorage key pet-ehr-v1).
@@ -78,7 +81,7 @@ const legacyExport = z.object({
     name: z.string().min(1), sample: z.boolean().nullish(), species: z.string().nullish(), breed: z.string().nullish(), sex: z.string().nullish(),
     dob: z.string().nullish(), chip: z.string().nullish(), vet: z.string().nullish(), er: z.string().nullish(), ins: z.string().nullish(),
     vaccines: arr(legacyItem), meds: arr(legacyItem), visits: arr(legacyItem), weights: arr(legacyItem), conditions: arr(legacyItem),
-  })).min(1),
+  })).min(1).max(100),
 })
 
 type AppPet = z.output<typeof appPet>

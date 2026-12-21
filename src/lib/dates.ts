@@ -3,7 +3,9 @@
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export function isIsoDate(s: unknown): s is string {
-  return typeof s === 'string' && ISO_DATE.test(s)
+  if (typeof s !== 'string' || !ISO_DATE.test(s)) return false
+  const t = Date.parse(`${s}T00:00:00.000Z`)
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === s // rejects 2026-02-31
 }
 
 /** The app's time zone: the TZ variable on the server, the browser's zone in the client. Workers always run in UTC, so TZ is read explicitly. */

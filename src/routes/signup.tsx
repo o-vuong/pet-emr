@@ -1,11 +1,12 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { AuthShell, useSubmit } from '~/components/auth-form'
 import { Field, Input } from '~/components/ui/form'
-import { getSessionUser, signup } from '~/server/auth.functions'
+import { getSessionUser, getSignupOpen, signup } from '~/server/auth.functions'
 
 export const Route = createFileRoute('/signup')({
   beforeLoad: async () => {
     if (await getSessionUser()) throw redirect({ to: '/dashboard' })
+    if (!(await getSignupOpen())) throw redirect({ to: '/login' })
   },
   head: () => ({ meta: [{ title: 'Create account | Pet Health Record' }] }),
   component: SignupPage,

@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { isIsoDate } from './dates'
 
 const blankToNull = (v: unknown) => (v == null || (typeof v === 'string' && v.trim() === '') ? null : v)
 
 export const reqStr = (max = 200) => z.string().trim().min(1, 'Required').max(max)
 export const optStr = (max = 500) => z.preprocess(blankToNull, z.string().trim().max(max).nullable()).optional().transform((v) => v ?? null)
-export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')
+export const isoDate = z.string().refine(isIsoDate, 'Use a valid date')
 export const optDate = z.preprocess(blankToNull, isoDate.nullable()).optional().transform((v) => v ?? null)
 export const optNum = z.preprocess((v) => { const b = blankToNull(v); return b == null ? null : Number(b) }, z.number().finite().nullable()).optional().transform((v) => v ?? null)
 export const optInt = z.preprocess((v) => { const b = blankToNull(v); return b == null ? null : Number(b) }, z.number().int().min(0).max(999).nullable()).optional().transform((v) => v ?? null)

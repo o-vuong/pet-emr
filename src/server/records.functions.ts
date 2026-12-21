@@ -161,10 +161,15 @@ export const completeReminder = createServerFn({ method: 'POST' })
   .validator(z.object({ id }))
   .handler(async ({ data, context }) => {
     await ownedPetIdFor('reminder', data.id, context.user.id)
-    const r = await prisma.reminder.update({ where: { id: data.id }, data: { doneAt: new Date() } })
-    const next = nextRepeat(r.dueDate.toISOString().slice(0, 10), r.repeat)
-    if (next) await prisma.reminder.create({ data: { petId: r.petId, title: r.title, dueDate: toDbDate(next), repeat: r.repeat, notes: r.notes } })
-    return { next }
+    return prisma.$transaction(async (tx) => {
+      // Only the request that flips it to done makes the follow-up, so a double tap cannot make two.
+      const flipped = await tx.reminder.updateMany({ where: { id: data.id, doneAt: null }, data: { doneAt: new Date() } })
+      if (!flipped.count) return { next: null }
+      const r = await tx.reminder.findUniqueOrThrow({ where: { id: data.id } })
+      const next = nextRepeat(r.dueDate.toISOString().slice(0, 10), r.repeat)
+      if (next) await tx.reminder.create({ data: { petId: r.petId, title: r.title, dueDate: toDbDate(next), repeat: r.repeat, notes: r.notes } })
+      return { next }
+    })
   })
 
 export const updateDocument = createServerFn({ method: 'POST' })

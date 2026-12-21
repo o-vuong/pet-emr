@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
 import { appTimeZone } from '~/lib/dates'
 import { prisma } from './db'
-export { hashPassword, verifyPassword } from './password'
+export { burnPasswordCheck, hashPassword, needsRehash, verifyPassword } from './password'
 import type { SessionUser } from '~/lib/types'
 
 const COOKIE = 'pet_emr_session'
@@ -18,6 +18,7 @@ function cookieSecure() {
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString('base64url')
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000)
+  await prisma.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } })
   await prisma.session.create({ data: { id: sha256(token), userId, expiresAt } })
   setCookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: cookieSecure(), path: '/', expires: expiresAt })
 }
@@ -26,6 +27,12 @@ export async function destroySession() {
   const token = getCookie(COOKIE)
   if (token) await prisma.session.deleteMany({ where: { id: sha256(token) } })
   deleteCookie(COOKIE, { path: '/' })
+}
+
+/** Ends every session, then gives this browser a new one. A stolen cookie is a copy of this one, so keeping the current session would keep the thief in. */
+export async function replaceAllSessions(userId: string) {
+  await prisma.session.deleteMany({ where: { userId } })
+  await createSession(userId)
 }
 
 export async function currentUser(): Promise<SessionUser | null> {

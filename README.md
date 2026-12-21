@@ -53,6 +53,8 @@ curl http://localhost:3000/api/health
 | `SEED_DEMO` | `false` | Loads the demo account on start if it does not exist yet. |
 | `COOKIE_SECURE` | `false` | Set `true` when served over HTTPS so the session cookie is HTTPS-only. |
 | `MAX_UPLOAD_MB` | `15` | Largest document upload. |
+| `MAX_STORAGE_MB` | `1024` | Total document storage per account. |
+| `SIGNUP` | `open` | `open` lets anyone sign up, `first` stops once an account exists, `closed` stops everyone. The Cloudflare setup uses `first`. |
 
 ## Deploy to Cloudflare Workers with Neon
 
@@ -70,7 +72,8 @@ The script applies migrations, creates the bucket and the Hyperdrive configurati
 
 - Hyperdrive is created with query caching off. With it on, saved changes can show stale.
 - `TZ` in `cloudflare.config.ts` decides what "today" means, because Workers run in UTC.
-- Anyone who finds the URL can sign up for their own account.
+- Sign-up closes after the first account (`SIGNUP` in `cloudflare.config.ts`), so create yours right after deploying.
+- Sign-in allows 10 tries a minute per address and 20 per account. Failed and blocked tries are in the Worker's logs as `"security"` lines.
 - Do not load the demo data into a public deployment. Its password is in this repository.
 
 To try the Worker locally against any Postgres:

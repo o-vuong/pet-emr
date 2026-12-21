@@ -4,7 +4,7 @@ import { addDays, todayIso } from '~/lib/dates'
 import { prisma } from '~/server/db'
 import { petDetail, petInclude } from '~/server/mappers'
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n')
 const compact = (d: string) => d.replace(/-/g, '')
 
 // Subscribable iCalendar feed of due dates. The URL token is the credential; rotate it in Settings.

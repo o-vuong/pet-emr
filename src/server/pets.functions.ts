@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { DAILY_DOSES, buildAlerts, isMedActive, upcomingEvents } from '~/lib/health'
 import { id, petSchema } from '~/lib/schemas'
 import { addDays, toDbDate, todayIso } from '~/lib/dates'
+import type { ContactDto } from '~/lib/types'
 import { HttpError } from './auth'
 import { prisma } from './db'
 import { contactDto, petDetail, petInclude } from './mappers'
@@ -125,6 +126,8 @@ export const setSharing = createServerFn({ method: 'POST' })
     return { shareToken }
   })
 
+const cardContact = (c: Pick<ContactDto, 'id' | 'role' | 'name' | 'clinic' | 'phone' | 'address'>) => ({ id: c.id, role: c.role, name: c.name, clinic: c.clinic, phone: c.phone, address: c.address })
+
 /** Public, read-only emergency card. Only what a sitter or ER needs. */
 export const getEmergencyCard = createServerFn({ method: 'GET' })
   .validator(z.object({ token: z.string().min(10).max(64) }))
@@ -143,10 +146,13 @@ export const getEmergencyCard = createServerFn({ method: 'GET' })
         photoToken: p.photoDocumentId ? data.token : null,
       },
       weightKg: p.weights.at(-1)?.weightKg ?? null,
-      allergies: p.conditions.filter((c) => c.kind === 'ALLERGY' && c.status !== 'RESOLVED'),
-      conditions: p.conditions.filter((c) => c.kind !== 'ALLERGY' && c.status !== 'RESOLVED'),
-      medications: p.medications.filter((m) => isMedActive(m, today) || m.frequency === 'AS_NEEDED'),
-      primaryVet: p.primaryVet,
-      contacts: emergencyContacts.map(contactDto),
+      // Only the fields the card shows. Anyone with the link can read the raw response, not just the page.
+      allergies: p.conditions.filter((c) => c.kind === 'ALLERGY' && c.status !== 'RESOLVED').map((c) => ({ id: c.id, name: c.name, reaction: c.reaction })),
+      conditions: p.conditions.filter((c) => c.kind !== 'ALLERGY' && c.status !== 'RESOLVED').map((c) => ({ id: c.id, name: c.name, notes: c.notes })),
+      medications: p.medications
+        .filter((m) => isMedActive(m, today) || m.frequency === 'AS_NEEDED')
+        .map((m) => ({ id: m.id, name: m.name, dose: m.dose, frequency: m.frequency, purpose: m.purpose })),
+      primaryVet: p.primaryVet ? cardContact(p.primaryVet) : null,
+      contacts: emergencyContacts.map(cardContact),
     }
   })

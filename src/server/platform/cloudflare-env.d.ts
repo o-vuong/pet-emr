@@ -4,7 +4,13 @@ declare module 'cloudflare:workers' {
     body: ReadableStream
     size: number
   }
+  interface Limiter {
+    limit(options: { key: string }): Promise<{ success: boolean }>
+  }
   export const env: {
+    LIMIT_AUTH: Limiter
+    LIMIT_ACCOUNT: Limiter
+    LIMIT_WEB: Limiter
     HYPERDRIVE: { connectionString: string }
     UPLOADS: {
       put(key: string, value: Blob, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>

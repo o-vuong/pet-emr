@@ -59,7 +59,7 @@ function SettingsPage() {
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'Check the form.')
       await changePassword({ data: parsed.data })
       form.reset()
-      return 'Password changed.'
+      return 'Password changed. Other devices are signed out.'
     })
   }
 

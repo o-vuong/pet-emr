@@ -2,8 +2,9 @@ import { randomBytes } from 'node:crypto'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { passwordSchema, settingsSchema } from '~/lib/schemas'
-import { hashPassword, verifyPassword } from './auth'
+import { replaceAllSessions, hashPassword, verifyPassword } from './auth'
 import { prisma } from './db'
+import { limitPasswordCheck, logSecurity } from './guard'
 import { authMiddleware } from './middleware'
 import { importData } from './portability'
 
@@ -27,9 +28,12 @@ export const changePassword = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(passwordSchema)
   .handler(async ({ data, context }) => {
+    await limitPasswordCheck(context.user.id)
     const u = await prisma.user.findUniqueOrThrow({ where: { id: context.user.id } })
     if (!(await verifyPassword(data.current, u.passwordHash))) throw new Error('Your current password is not right.')
     await prisma.user.update({ where: { id: u.id }, data: { passwordHash: await hashPassword(data.next) } })
+    await replaceAllSessions(u.id)
+    logSecurity('password_changed', { userId: u.id })
     return { ok: true as const }
   })
 
