@@ -21,6 +21,6 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "baseUrl": ".",
-    "paths": { "~/*": ["./src/*"] }
+    "paths": { "~/*": ["./src/*"], "#platform": ["./src/server/platform/node.ts"] }
   }
 }

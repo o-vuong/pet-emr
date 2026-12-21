@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
+import { appTimeZone } from '~/lib/dates'
 import { prisma } from './db'
 export { hashPassword, verifyPassword } from './password'
 import type { SessionUser } from '~/lib/types'
@@ -37,7 +38,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     return null
   }
   const u = session.user
-  return { id: u.id, name: u.name, email: u.email, weightUnit: u.weightUnit, dueSoonDays: u.dueSoonDays, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+  return { id: u.id, name: u.name, email: u.email, weightUnit: u.weightUnit, dueSoonDays: u.dueSoonDays, timeZone: appTimeZone() }
 }
 
 export class HttpError extends Error {

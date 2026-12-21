@@ -7,6 +7,8 @@ data
 src/generated
 src/routeTree.gen.ts
 .tanstack
+.cloudflare
+.dev.vars*
 .git
 *.log
 *.zip

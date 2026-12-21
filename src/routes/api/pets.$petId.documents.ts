@@ -1,11 +1,10 @@
 import { randomBytes } from 'node:crypto'
-import { writeFile } from 'node:fs/promises'
 import { createFileRoute } from '@tanstack/react-router'
 import { documentCategoryEnum, optDate } from '~/lib/schemas'
 import { toDbDate } from '~/lib/dates'
 import { userFromRequest } from '~/server/auth'
 import { prisma } from '~/server/db'
-import { ALLOWED_TYPES, MAX_UPLOAD_BYTES, ensureUploadDir, filePath } from '~/server/storage'
+import { ALLOWED_TYPES, MAX_UPLOAD_BYTES, putFile } from '~/server/storage'
 
 const fail = (status: number, error: string) => Response.json({ error }, { status })
 
@@ -33,9 +32,8 @@ export const Route = createFileRoute('/api/pets/$petId/documents')({
         const title = String(form.get('title') ?? '').trim().slice(0, 120) || file.name.slice(0, 120)
         if (!category.success || !date.success) return fail(400, 'Check the category and date.')
 
-        await ensureUploadDir()
         const storageKey = randomBytes(16).toString('hex')
-        await writeFile(filePath(storageKey), Buffer.from(await file.arrayBuffer()))
+        await putFile(storageKey, file)
         const doc = await prisma.document.create({
           data: {
             ownerId: user.id, petId: pet.id, title, category: category.data, date: date.data ? toDbDate(date.data) : null,

@@ -5,12 +5,11 @@
  * demo account exists, unless SEED_RESET=true.
  */
 import { randomBytes } from 'node:crypto'
-import { writeFile } from 'node:fs/promises'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../src/generated/prisma/client'
 import { addDays, addMonths, toDbDate, todayIso } from '../src/lib/dates'
 import { hashPassword } from '../src/server/password'
-import { ensureUploadDir, filePath } from '../src/server/storage'
+import { putFile } from '../src/server/storage'
 
 const EMAIL = process.env.DEMO_EMAIL ?? 'demo@example.com'
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'petdemo123'
@@ -39,10 +38,9 @@ function pdf(lines: string[]) {
 }
 
 async function storeDoc(ownerId: string, petId: string, title: string, category: 'VACCINE_CERTIFICATE' | 'LAB_REPORT' | 'INVOICE', date: Date, lines: string[]) {
-  await ensureUploadDir()
   const storageKey = randomBytes(16).toString('hex')
   const body = pdf(lines)
-  await writeFile(filePath(storageKey), body)
+  await putFile(storageKey, new File([new Uint8Array(body)], 'seed.pdf', { type: 'application/pdf' }))
   await prisma.document.create({ data: { ownerId, petId, title, category, date, fileName: `${title.toLowerCase().replace(/\W+/g, '-')}.pdf`, mimeType: 'application/pdf', sizeBytes: body.length, storageKey } })
 }
 

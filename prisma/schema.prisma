@@ -3,6 +3,13 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
+// Same client for the Cloudflare Workers build, which loads its query compiler as a WASM module.
+generator workerd {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-workerd"
+  runtime  = "workerd"
+}
+
 datasource db {
   provider = "postgresql"
 }

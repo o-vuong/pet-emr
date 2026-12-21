@@ -54,6 +54,32 @@ curl http://localhost:3000/api/health
 | `COOKIE_SECURE` | `false` | Set `true` when served over HTTPS so the session cookie is HTTPS-only. |
 | `MAX_UPLOAD_MB` | `15` | Largest document upload. |
 
+## Deploy to Cloudflare Workers with Neon
+
+The same code also runs as a Cloudflare Worker. The Worker serves the static files too, so there is no separate Pages project. Neon holds the database (through Hyperdrive) and an R2 bucket holds uploads.
+
+You need a Neon project, R2 turned on in Cloudflare, and the Workers Paid plan: the Free plan allows 10 ms of CPU per request, and checking one password takes about 35 ms.
+
+```bash
+npm ci
+npx cf auth login
+./scripts/deploy-cloudflare.sh   # asks for the Neon connection string
+```
+
+The script applies migrations, creates the bucket and the Hyperdrive configuration, saves its ID in `cloudflare.config.ts` and deploys. Later deploys are `npm run cf:deploy`. Run `npx prisma migrate deploy` with `DATABASE_URL` set to Neon's direct connection string before deploying a schema change.
+
+- Hyperdrive is created with query caching off. With it on, saved changes can show stale.
+- `TZ` in `cloudflare.config.ts` decides what "today" means, because Workers run in UTC.
+- Anyone who finds the URL can sign up for their own account.
+- Do not load the demo data into a public deployment. Its password is in this repository.
+
+To try the Worker locally against any Postgres:
+
+```bash
+export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://user:password@localhost:5432/petemr
+npm run cf:preview   # http://localhost:8787
+```
+
 ## Data and backups
 
 Two Docker volumes hold everything: `db-data` (PostgreSQL) and `uploads` (documents and photos).

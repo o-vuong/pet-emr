@@ -6,12 +6,17 @@ export function isIsoDate(s: unknown): s is string {
   return typeof s === 'string' && ISO_DATE.test(s)
 }
 
-/** Today in the runtime's local time zone (TZ in the container, the browser's zone in the client). */
+/** The app's time zone: the TZ variable on the server, the browser's zone in the client. Workers always run in UTC, so TZ is read explicitly. */
+export function appTimeZone(): string {
+  const tz = typeof window === 'undefined' ? process.env.TZ : undefined
+  return tz || Intl.DateTimeFormat().resolvedOptions().timeZone
+}
+
+/** Calendar date of an instant (default now) in the app's time zone. */
 export function todayIso(now: Date = new Date()): string {
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: appTimeZone(), year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)
+  const get = (type: string) => p.find((x) => x.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
 }
 
 export function toDbDate(s: string): Date {

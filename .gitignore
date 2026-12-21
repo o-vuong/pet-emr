@@ -4,4 +4,6 @@ data
 .env
 src/generated
 .tanstack
+.cloudflare
+.dev.vars*
 *.log
