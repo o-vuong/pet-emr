@@ -20,7 +20,7 @@ export default defineConfig({
       LIMIT_WEB: bindings.rateLimit({ namespace: '43003', simple: { limit: 600, period: 60 } }),
       UPLOADS: bindings.r2({ name: 'pet-emr-uploads' }),
       // Neon through Hyperdrive. Create it with caching disabled, or saved changes can show stale for up to a minute.
-      HYPERDRIVE: bindings.hyperdrive({ id: 'REPLACE_WITH_HYPERDRIVE_ID' }),
+      HYPERDRIVE: bindings.hyperdrive({ id: '4a69a1ba6b584af2844a2eedc0854ad7' }),
     },
     observability: {
       enabled: true,
