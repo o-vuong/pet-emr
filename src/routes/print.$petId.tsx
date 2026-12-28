@@ -82,8 +82,8 @@ function VetSheet({ pet, today, user }: SheetProps) {
         {vaccines.length ? <Table head={['Vaccine', 'Given', 'Next due', 'Status', 'Lot and maker']} rows={vaccines.map((v) => { const s = dueState(v.nextDue, today, user.dueSoonDays); return [<b key="n">{v.name}</b>, formatDate(v.dateGiven), formatDate(v.nextDue), s === 'overdue' ? <b key="s">{status[s]}</b> : status[s], [v.lotNumber, v.manufacturer].filter(Boolean).join(', ')] })} /> : <None>None recorded.</None>}
       </Section>
       <Section title="Recent visits">
-        {pet.visits.length ? <Table head={['Date', 'Type', 'Reason', 'Findings', 'Where']} rows={pet.visits.slice(0, 5).map((v) => [formatDate(v.date), VISIT_TYPE_LABEL[v.type as keyof typeof VISIT_TYPE_LABEL], v.reason, v.diagnosis, [v.veterinarian, v.clinic].filter(Boolean).join(', ')])} /> : <None>None recorded.</None>}
-        {pet.visits[0]?.treatment ? <p className="mt-1 whitespace-pre-line"><b>Done on {formatDate(pet.visits[0].date)}:</b> {pet.visits[0].treatment}</p> : null}
+        {pet.visits.length ? <Table head={['Date', 'Type', 'Reason', 'Findings', 'Where']} rows={pet.visits.slice(0, 5).map((v) => [formatDate(v.date), VISIT_TYPE_LABEL[v.type as keyof typeof VISIT_TYPE_LABEL], v.reason, v.diagnosis, [v.veterinarian, v.clinic === pet.primaryVet?.clinic ? null : v.clinic].filter(Boolean).join(', ')])} /> : <None>None recorded.</None>}
+        {pet.visits[0]?.treatment ? <p className="mt-1 whitespace-pre-line"><b>Done on {formatDate(pet.visits[0].date)}:</b> {pet.visits[0].treatment.replace(/\n\s*\n/g, '\n')}</p> : null}
       </Section>
       {pet.labs.length ? (
         <Section title="Latest lab results">
@@ -91,7 +91,7 @@ function VetSheet({ pet, today, user }: SheetProps) {
         </Section>
       ) : null}
       {weights.length > 1 ? <Section title="Weight"><p>{weights.map((w) => `${formatWeight(w.weightKg, user.weightUnit)} (${formatDate(w.date)})`).join('  |  ')}</p></Section> : null}
-      <Section title="Questions for this visit"><Lines count={3} /></Section>
+      <Section title="Questions for this visit"><Lines count={2} /></Section>
       <Footer />
     </>
   )
