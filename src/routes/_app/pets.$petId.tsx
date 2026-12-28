@@ -9,6 +9,7 @@ import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogContent, DialogTrigger } from '~/components/ui/dialog'
 import { Field, FormError, Input } from '~/components/ui/form'
+import { PET_TABS, type PetTab } from '~/lib/appearance'
 import { ageLabel } from '~/lib/dates'
 import { petSchema } from '~/lib/schemas'
 import { cn } from '~/lib/utils'
@@ -24,12 +25,7 @@ import { VisitsSection } from '~/components/pet/visits'
 import { WeightSection } from '~/components/pet/weight'
 import type { PetDetail } from '~/lib/types'
 
-const TABS = [
-  ['overview', 'Overview'], ['vaccines', 'Vaccines'], ['medications', 'Medications'], ['visits', 'Visits'], ['weight', 'Weight'],
-  ['labs', 'Labs'], ['conditions', 'Conditions'], ['documents', 'Documents'], ['reminders', 'Reminders'],
-] as const
-type Tab = (typeof TABS)[number][0]
-const tabIds = TABS.map((t) => t[0]) as [Tab, ...Tab[]]
+const tabIds = PET_TABS.map((t) => t[0]) as [PetTab, ...PetTab[]]
 
 export const Route = createFileRoute('/_app/pets/$petId')({
   validateSearch: z.object({ tab: z.enum(tabIds).optional().catch(undefined) }),
@@ -44,6 +40,8 @@ function PetPage() {
   const router = useRouter()
   const props = { pet, user, today }
   const overdue = alerts.filter((a) => a.level === 'overdue').length
+  // A hidden tab still appears while it is open, for example from an alert link.
+  const tabs = PET_TABS.filter(([id]) => id === 'overview' || id === tab || !user.appearance.hiddenSections.includes(`pet.${id}`))
 
   return (
     <div className="grid gap-5">
@@ -86,7 +84,7 @@ function PetPage() {
       </header>
 
       <nav className="no-print -mx-1 flex gap-1 overflow-x-auto border-b border-border" aria-label="Record sections">
-        {TABS.map(([id, label]) => (
+        {tabs.map(([id, label]) => (
           <Link
             key={id}
             to="/pets/$petId"

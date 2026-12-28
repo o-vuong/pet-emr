@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { CalendarPlus, Copy, Download, RefreshCw, Upload } from 'lucide-react'
+import { AppearanceCard } from '~/components/appearance-card'
 import { errorMessage } from '~/components/auth-form'
 import { Button } from '~/components/ui/button'
 import { Card, CardHeader } from '~/components/ui/card'
@@ -27,6 +28,7 @@ function useAction() {
 
 function SettingsPage() {
   const s = Route.useLoaderData()
+  const { user } = Route.useRouteContext()
   const router = useRouter()
   const profile = useAction()
   const pw = useAction()
@@ -96,6 +98,8 @@ function SettingsPage() {
           </div>
         </form>
       </Card>
+
+      <AppearanceCard initial={user.appearance} />
 
       <Card>
         <CardHeader title="Calendar feed" description="Subscribe in Apple Calendar, Google Calendar or Outlook to see vaccine due dates, follow-ups, preventive doses and reminders. Anyone with the link can read these dates, so keep it private." />

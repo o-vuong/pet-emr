@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
+import { readAppearance } from '~/lib/appearance'
 import { appTimeZone } from '~/lib/dates'
 import { prisma } from './db'
 export { burnPasswordCheck, hashPassword, needsRehash, verifyPassword } from './password'
@@ -45,7 +46,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     return null
   }
   const u = session.user
-  return { id: u.id, name: u.name, email: u.email, weightUnit: u.weightUnit, dueSoonDays: u.dueSoonDays, timeZone: appTimeZone() }
+  return { id: u.id, name: u.name, email: u.email, weightUnit: u.weightUnit, dueSoonDays: u.dueSoonDays, timeZone: appTimeZone(), appearance: readAppearance(u) }
 }
 
 export class HttpError extends Error {

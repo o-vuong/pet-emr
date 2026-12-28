@@ -1,3 +1,4 @@
+import type { Appearance } from './appearance'
 // Serialized shapes shared by server functions and UI. Date-only fields are 'YYYY-MM-DD'.
 export type WeightUnit = 'LB' | 'KG'
 
@@ -9,6 +10,7 @@ export type SessionUser = {
   dueSoonDays: number
   /** The server's time zone (TZ). "Today" and dose times follow it so server and browser agree. */
   timeZone: string
+  appearance: Appearance
 }
 
 export type ContactDto = {

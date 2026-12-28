@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import type { ReactNode } from 'react'
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Outlet, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
 import appCss from '~/styles.css?url'
 
 export const Route = createRootRoute({
@@ -28,8 +28,11 @@ function RootComponent() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  // Signed-in pages carry the user's choice in the first HTML, so the page never flashes the wrong colors.
+  const theme = useRouterState({ select: (s) => s.matches.find((m) => m.routeId === '/_app')?.context.user?.appearance.theme })
+  const mode = useRouterState({ select: (s) => s.matches.find((m) => m.routeId === '/_app')?.context.user?.appearance.colorMode })
   return (
-    <html lang="en">
+    <html lang="en" data-theme={theme ?? 'forest'} className={mode === 'light' || mode === 'dark' ? mode : undefined}>
       <head>
         <HeadContent />
       </head>

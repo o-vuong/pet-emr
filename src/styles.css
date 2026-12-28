@@ -27,49 +27,92 @@
 }
 
 :root {
-  --background: #f6f5f1;
-  --foreground: #1d1f1c;
-  --card: #ffffff;
-  --muted: #efede6;
-  --muted-foreground: #5d6159;
-  --border: #dcd9cf;
-  --input: #d3d0c5;
-  --ring: #2f6b4f;
-  --primary: #2f6b4f;
-  --primary-foreground: #ffffff;
-  --secondary: #efede6;
-  --destructive: #a12f2f;
-  --ok: #2f7a45;
-  --ok-bg: #e3f1e6;
-  --warn: #8a5a00;
-  --warn-bg: #fbefd2;
-  --bad: #a12f2f;
-  --bad-bg: #f8e1df;
-  color-scheme: light;
+  color-scheme: light dark;
+  --ok: light-dark(#2f7a45, #7fcf95);
+  --ok-bg: light-dark(#e3f1e6, #1f3325);
+  --warn: light-dark(#8a5a00, #f0c463);
+  --warn-bg: light-dark(#fbefd2, #3a2f14);
+  --bad: light-dark(#a12f2f, #f08a80);
+  --bad-bg: light-dark(#f8e1df, #3d1f1c);
+  --destructive: var(--bad);
+}
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+
+/* Color themes. Names are listed in src/lib/appearance.ts. Each value is light, then dark. */
+:root,
+[data-theme='forest'] {
+  --background: light-dark(#f6f5f1, #141614);
+  --foreground: light-dark(#1d1f1c, #e9ebe6);
+  --card: light-dark(#ffffff, #1d201d);
+  --muted: light-dark(#efede6, #252925);
+  --muted-foreground: light-dark(#5d6159, #a3a89f);
+  --border: light-dark(#dcd9cf, #343933);
+  --input: light-dark(#d3d0c5, #3d433c);
+  --primary: light-dark(#2f6b4f, #6fbf93);
+  --primary-foreground: light-dark(#ffffff, #0f1a13);
+}
+[data-theme='ocean'] {
+  --background: light-dark(#f3f6f9, #11161b);
+  --foreground: light-dark(#1a1f24, #e6ebf0);
+  --card: light-dark(#ffffff, #192027);
+  --muted: light-dark(#e6ecf2, #212a33);
+  --muted-foreground: light-dark(#56626e, #9dabb8);
+  --border: light-dark(#d2dbe4, #2f3a45);
+  --input: light-dark(#c6d1dc, #3a4754);
+  --primary: light-dark(#1f5f99, #7ab8ee);
+  --primary-foreground: light-dark(#ffffff, #0b1722);
+}
+[data-theme='plum'] {
+  --background: light-dark(#f8f5f9, #171319);
+  --foreground: light-dark(#201b22, #ece6ee);
+  --card: light-dark(#ffffff, #211b24);
+  --muted: light-dark(#efe8f1, #2a232d);
+  --muted-foreground: light-dark(#655b69, #aea3b2);
+  --border: light-dark(#dfd5e2, #3b323f);
+  --input: light-dark(#d5c8d9, #483d4c);
+  --primary: light-dark(#7a3f8f, #cf9be3);
+  --primary-foreground: light-dark(#ffffff, #1f0f25);
+}
+[data-theme='rose'] {
+  --background: light-dark(#faf5f5, #191314);
+  --foreground: light-dark(#241c1e, #efe7e8);
+  --card: light-dark(#ffffff, #231b1d);
+  --muted: light-dark(#f3e8ea, #2d2325);
+  --muted-foreground: light-dark(#6b5b5e, #b3a3a6);
+  --border: light-dark(#e5d6d9, #403235);
+  --input: light-dark(#dbc9cd, #4e3e41);
+  --primary: light-dark(#a83a5b, #f29ab4);
+  --primary-foreground: light-dark(#ffffff, #2a0f18);
+}
+[data-theme='amber'] {
+  --background: light-dark(#faf6ef, #181410);
+  --foreground: light-dark(#231e17, #eee8de);
+  --card: light-dark(#ffffff, #221c16);
+  --muted: light-dark(#f2eadd, #2c251d);
+  --muted-foreground: light-dark(#6a5f50, #b3a794);
+  --border: light-dark(#e3d8c6, #3f352a);
+  --input: light-dark(#d9ccb7, #4d4134);
+  --primary: light-dark(#96500f, #f0b06a);
+  --primary-foreground: light-dark(#ffffff, #27170a);
+}
+[data-theme='slate'] {
+  --background: light-dark(#f5f6f7, #131517);
+  --foreground: light-dark(#1c1f22, #e7e9eb);
+  --card: light-dark(#ffffff, #1b1e21);
+  --muted: light-dark(#e9ebee, #24272b);
+  --muted-foreground: light-dark(#5a6169, #a1a9b1);
+  --border: light-dark(#d6dade, #343a40);
+  --input: light-dark(#cbd0d6, #41484f);
+  --primary: light-dark(#3b4654, #b9c5d3);
+  --primary-foreground: light-dark(#ffffff, #14181d);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: #141614;
-    --foreground: #e9ebe6;
-    --card: #1d201d;
-    --muted: #252925;
-    --muted-foreground: #a3a89f;
-    --border: #343933;
-    --input: #3d433c;
-    --ring: #6fbf93;
-    --primary: #6fbf93;
-    --primary-foreground: #0f1a13;
-    --secondary: #252925;
-    --destructive: #f08a80;
-    --ok: #7fcf95;
-    --ok-bg: #1f3325;
-    --warn: #f0c463;
-    --warn-bg: #3a2f14;
-    --bad: #f08a80;
-    --bad-bg: #3d1f1c;
-    color-scheme: dark;
-  }
+/* Resolved per element, so a theme swatch shows its own colors. */
+:root,
+[data-theme] {
+  --ring: var(--primary);
+  --secondary: var(--muted);
 }
 
 @layer base {

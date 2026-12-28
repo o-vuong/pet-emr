@@ -16,6 +16,7 @@ It runs as two containers: the web app and PostgreSQL.
 - **Conditions:** active, managed or resolved, with onset and notes.
 - **Documents:** upload PDFs, images or text files (15 MB by default), filter by category, set an image as the profile photo.
 - **Reminders:** one-off or repeating (daily, weekly, monthly, yearly). Marking a repeating reminder done moves it to the next date.
+- **Appearance:** six color themes, light, dark or match device, and switches for which dashboard sections and pet tabs show. Saved to the account. Hiding a section never deletes its records.
 - **Emergency card:** a read-only page for a pet sitter or ER, reached by a private link you can turn off or replace at any time. It shows allergies, conditions, current medications and care team contacts, and leaves out costs, labs and documents.
 - **Print summary:** a printable one-page record for a new vet.
 - **Care team:** vets, ER clinics, groomers, sitters and insurers, with one primary vet per pet.

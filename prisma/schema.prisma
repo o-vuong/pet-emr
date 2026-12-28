@@ -101,15 +101,18 @@ enum Repeat {
 }
 
 model User {
-  id            String     @id @default(cuid())
-  email         String     @unique
-  name          String
-  passwordHash  String
-  weightUnit    WeightUnit @default(LB)
-  dueSoonDays   Int        @default(30)
-  calendarToken String     @unique @default(cuid())
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id             String     @id @default(cuid())
+  email          String     @unique
+  name           String
+  passwordHash   String
+  weightUnit     WeightUnit @default(LB)
+  dueSoonDays    Int        @default(30)
+  theme          String     @default("forest")
+  colorMode      String     @default("system")
+  hiddenSections String[]   @default([])
+  calendarToken  String     @unique @default(cuid())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   sessions  Session[]
   pets      Pet[]
@@ -149,9 +152,9 @@ model Pet {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  primaryVet   Contact?       @relation("PrimaryVet", fields: [primaryVetId], references: [id], onDelete: SetNull)
-  photo        Document?      @relation("PetPhoto", fields: [photoDocumentId], references: [id], onDelete: SetNull)
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  primaryVet   Contact?      @relation("PrimaryVet", fields: [primaryVetId], references: [id], onDelete: SetNull)
+  photo        Document?     @relation("PetPhoto", fields: [photoDocumentId], references: [id], onDelete: SetNull)
   vaccinations Vaccination[]
   medications  Medication[]
   visits       Visit[]

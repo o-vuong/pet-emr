@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
+import { appearanceSchema } from '~/lib/appearance'
 import { passwordSchema, settingsSchema } from '~/lib/schemas'
 import { replaceAllSessions, hashPassword, verifyPassword } from './auth'
 import { prisma } from './db'
@@ -19,6 +20,14 @@ export const getSettings = createServerFn({ method: 'GET' })
 export const updateSettings = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
   .validator(settingsSchema)
+  .handler(async ({ data, context }) => {
+    await prisma.user.update({ where: { id: context.user.id }, data })
+    return { ok: true as const }
+  })
+
+export const updateAppearance = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator(appearanceSchema)
   .handler(async ({ data, context }) => {
     await prisma.user.update({ where: { id: context.user.id }, data })
     return { ok: true as const }

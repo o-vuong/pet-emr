@@ -4,6 +4,7 @@ import { AlertList } from '~/components/alerts'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Card, CardHeader, Empty } from '~/components/ui/card'
+import { DASHBOARD_SECTIONS } from '~/lib/appearance'
 import { ageLabel, formatDate } from '~/lib/dates'
 import { formatWeight } from '~/lib/units'
 import { getDashboard } from '~/server/pets.functions'
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/_app/dashboard')({
 function Dashboard() {
   const { user, today, pets, alerts, dailyMeds, upcoming } = Route.useLoaderData()
   const router = useRouter()
+  const hidden = user.appearance.hiddenSections
   const overdue = alerts.filter((a) => a.level === 'overdue').length
 
   async function dose(id: string, undo = false) {
@@ -49,7 +51,7 @@ function Dashboard() {
         </h1>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {hidden.includes('dash.pets') ? null : (<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {pets.map((p) => (
           <Link key={p.id} to="/pets/$petId" params={{ petId: p.id }} className="rounded-lg border border-border bg-card p-4 hover:border-primary">
             <div className="flex items-center gap-3">
@@ -75,15 +77,15 @@ function Dashboard() {
             </dl>
           </Link>
         ))}
-      </div>
+      </div>)}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
+      <div className="grid gap-5 empty:hidden lg:grid-cols-2">
+        {hidden.includes('dash.attention') ? null : (<Card>
           <CardHeader title="Needs attention" description={`Overdue, or due in the next ${user.dueSoonDays} days`} />
           <AlertList alerts={alerts} today={today} showPet />
-        </Card>
+        </Card>)}
 
-        <Card>
+        {hidden.includes('dash.meds') ? null : (<Card>
           <CardHeader title="Today's medications" description="Daily doses. Tap to log a dose." />
           {dailyMeds.length ? (
             <ul className="grid gap-2">
@@ -106,10 +108,10 @@ function Dashboard() {
           ) : (
             <Empty>No daily medications right now.</Empty>
           )}
-        </Card>
+        </Card>)}
       </div>
 
-      <Card>
+      {hidden.includes('dash.upcoming') ? null : (<Card>
         <CardHeader title="Coming up" description="The next 60 days" />
         {upcoming.length ? (
           <ul className="divide-y divide-border">
@@ -123,7 +125,11 @@ function Dashboard() {
         ) : (
           <Empty>Nothing scheduled.</Empty>
         )}
-      </Card>
+      </Card>)}
+
+      {DASHBOARD_SECTIONS.every(([id]) => hidden.includes(id)) ? (
+        <Empty>Every dashboard section is hidden. <Link to="/settings" className="text-primary underline">Choose what to show</Link></Empty>
+      ) : null}
     </div>
   )
 }
