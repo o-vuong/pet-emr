@@ -72,7 +72,7 @@ function PetPage() {
             }}
           />
           <EmergencyCardDialog pet={pet} />
-          <Button asChild variant="outline" size="sm"><Link to="/print/$petId" params={{ petId: pet.id }} target="_blank"><Printer /> Print summary</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/print/$petId" params={{ petId: pet.id }} target="_blank"><Printer /> Print handoff sheet</Link></Button>
           <Button
             variant="outline" size="sm"
             onClick={async () => { await archivePet({ data: { id: pet.id, archived: !pet.archived } }); await router.invalidate() }}

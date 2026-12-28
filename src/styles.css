@@ -121,7 +121,12 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
+/* Printed sheets are always light, whatever the app or device uses. */
+.paper { color-scheme: light; --bad: #a12f2f; --bad-bg: #f8e1df; }
+@page { size: letter; margin: 0.5in; }
+
 @media print {
+  .paper { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .no-print { display: none !important; }
   body { background: #fff; color: #000; }
   .print-card { border-color: #ccc !important; break-inside: avoid; }
