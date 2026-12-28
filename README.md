@@ -43,6 +43,10 @@ docker compose ps
 curl http://localhost:3000/api/health
 ```
 
+## Lost password
+
+`bash scripts/reset-password.sh [email]` asks for the database connection string and the new password twice, saves it and signs that account out everywhere.
+
 ## Settings
 
 | Variable | Default | What it does |
