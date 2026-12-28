@@ -2,14 +2,17 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { CalendarPlus, Copy, Download, RefreshCw, Upload } from 'lucide-react'
 import { AppearanceCard } from '~/components/appearance-card'
+import { GithubCard } from '~/components/github-card'
 import { errorMessage } from '~/components/auth-form'
 import { Button } from '~/components/ui/button'
 import { Card, CardHeader } from '~/components/ui/card'
 import { Field, FormError, Input, NativeSelect } from '~/components/ui/form'
+import { z } from 'zod'
 import { passwordSchema, settingsSchema } from '~/lib/schemas'
 import { changePassword, getSettings, importBackup, rotateCalendarToken, updateSettings } from '~/server/settings.functions'
 
 export const Route = createFileRoute('/_app/settings')({
+  validateSearch: z.object({ github: z.enum(['connected', 'failed', 'taken']).optional().catch(undefined) }),
   loader: () => getSettings(),
   head: () => ({ meta: [{ title: 'Settings | Pet Health Record' }] }),
   component: SettingsPage,
@@ -29,6 +32,7 @@ function useAction() {
 function SettingsPage() {
   const s = Route.useLoaderData()
   const { user } = Route.useRouteContext()
+  const { github } = Route.useSearch()
   const router = useRouter()
   const profile = useAction()
   const pw = useAction()
@@ -129,6 +133,8 @@ function SettingsPage() {
           <FormError message={imp.error} />
         </div>
       </Card>
+
+      {s.github.enabled ? <GithubCard login={s.github.login} result={github} /> : null}
 
       <Card>
         <CardHeader title="Change password" />

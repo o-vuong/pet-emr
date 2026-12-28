@@ -43,6 +43,14 @@ docker compose ps
 curl http://localhost:3000/api/health
 ```
 
+## Sign in with GitHub
+
+1. Register an OAuth app at https://github.com/settings/applications/new with the callback address `<your app address>/api/auth/github/callback`.
+2. On Cloudflare run `bash scripts/setup-github.sh`. It asks for the client ID and secret, then deploys. With Docker, set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`.
+3. Sign in with your password and connect GitHub in Settings.
+
+GitHub never creates an account here. Only a GitHub account that was connected in Settings can sign in.
+
 ## Lost password
 
 `bash scripts/reset-password.sh [email]` asks for the database connection string and the new password twice, saves it and signs that account out everywhere.

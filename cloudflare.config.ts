@@ -14,6 +14,9 @@ export default defineConfig({
       MAX_STORAGE_MB: bindings.text('1024'),
       // open: anyone can sign up. first: only until one account exists. closed: nobody.
       SIGNUP: bindings.text('first'),
+      // Sign in with GitHub. Set by scripts/setup-github.sh.
+      GITHUB_CLIENT_ID: bindings.secret(),
+      GITHUB_CLIENT_SECRET: bindings.secret(),
       // Requests per minute. Keep in step with src/server/platform/node.ts.
       LIMIT_AUTH: bindings.rateLimit({ namespace: '43001', simple: { limit: 10, period: 60 } }),
       LIMIT_ACCOUNT: bindings.rateLimit({ namespace: '43002', simple: { limit: 20, period: 60 } }),

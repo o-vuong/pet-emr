@@ -38,6 +38,8 @@ services:
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
       MAX_STORAGE_MB: ${MAX_STORAGE_MB:-1024}
       SIGNUP: ${SIGNUP:-open}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:

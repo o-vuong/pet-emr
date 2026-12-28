@@ -24,6 +24,8 @@ import { Route as AppPetsPetIdRouteImport } from './routes/_app/pets.$petId'
 import { Route as AppPetsNewRouteImport } from './routes/_app/pets.new'
 import { Route as ApiCalendarTokenRouteImport } from './routes/api/calendar.$token'
 import { Route as ApiDocumentsIdRouteImport } from './routes/api/documents.$id'
+import { Route as ApiAuthGithubIndexRouteImport } from './routes/api/auth/github.index'
+import { Route as ApiAuthGithubCallbackRouteImport } from './routes/api/auth/github.callback'
 import { Route as ApiCardTokenPhotoRouteImport } from './routes/api/card.$token.photo'
 import { Route as ApiPetsPetIdDocumentsRouteImport } from './routes/api/pets.$petId.documents'
 
@@ -101,6 +103,16 @@ const ApiDocumentsIdRoute = ApiDocumentsIdRouteImport.update({
   path: '/api/documents/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthGithubIndexRoute = ApiAuthGithubIndexRouteImport.update({
+  id: '/api/auth/github/',
+  path: '/api/auth/github/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGithubCallbackRoute = ApiAuthGithubCallbackRouteImport.update({
+  id: '/api/auth/github/callback',
+  path: '/api/auth/github/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCardTokenPhotoRoute = ApiCardTokenPhotoRouteImport.update({
   id: '/api/card/$token/photo',
   path: '/api/card/$token/photo',
@@ -127,8 +139,10 @@ export interface FileRoutesByFullPath {
   '/pets/new': typeof AppPetsNewRoute
   '/api/calendar/$token': typeof ApiCalendarTokenRoute
   '/api/documents/$id': typeof ApiDocumentsIdRoute
+  '/api/auth/github/callback': typeof ApiAuthGithubCallbackRoute
   '/api/card/$token/photo': typeof ApiCardTokenPhotoRoute
   '/api/pets/$petId/documents': typeof ApiPetsPetIdDocumentsRoute
+  '/api/auth/github/': typeof ApiAuthGithubIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -145,8 +159,10 @@ export interface FileRoutesByTo {
   '/pets/new': typeof AppPetsNewRoute
   '/api/calendar/$token': typeof ApiCalendarTokenRoute
   '/api/documents/$id': typeof ApiDocumentsIdRoute
+  '/api/auth/github/callback': typeof ApiAuthGithubCallbackRoute
   '/api/card/$token/photo': typeof ApiCardTokenPhotoRoute
   '/api/pets/$petId/documents': typeof ApiPetsPetIdDocumentsRoute
+  '/api/auth/github': typeof ApiAuthGithubIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -165,8 +181,10 @@ export interface FileRoutesById {
   '/_app/pets/new': typeof AppPetsNewRoute
   '/api/calendar/$token': typeof ApiCalendarTokenRoute
   '/api/documents/$id': typeof ApiDocumentsIdRoute
+  '/api/auth/github/callback': typeof ApiAuthGithubCallbackRoute
   '/api/card/$token/photo': typeof ApiCardTokenPhotoRoute
   '/api/pets/$petId/documents': typeof ApiPetsPetIdDocumentsRoute
+  '/api/auth/github/': typeof ApiAuthGithubIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -185,8 +203,10 @@ export interface FileRouteTypes {
     | '/pets/new'
     | '/api/calendar/$token'
     | '/api/documents/$id'
+    | '/api/auth/github/callback'
     | '/api/card/$token/photo'
     | '/api/pets/$petId/documents'
+    | '/api/auth/github/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -203,8 +223,10 @@ export interface FileRouteTypes {
     | '/pets/new'
     | '/api/calendar/$token'
     | '/api/documents/$id'
+    | '/api/auth/github/callback'
     | '/api/card/$token/photo'
     | '/api/pets/$petId/documents'
+    | '/api/auth/github'
   id:
     | '__root__'
     | '/'
@@ -222,8 +244,10 @@ export interface FileRouteTypes {
     | '/_app/pets/new'
     | '/api/calendar/$token'
     | '/api/documents/$id'
+    | '/api/auth/github/callback'
     | '/api/card/$token/photo'
     | '/api/pets/$petId/documents'
+    | '/api/auth/github/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -237,8 +261,10 @@ export interface RootRouteChildren {
   PrintPetIdRoute: typeof PrintPetIdRoute
   ApiCalendarTokenRoute: typeof ApiCalendarTokenRoute
   ApiDocumentsIdRoute: typeof ApiDocumentsIdRoute
+  ApiAuthGithubCallbackRoute: typeof ApiAuthGithubCallbackRoute
   ApiCardTokenPhotoRoute: typeof ApiCardTokenPhotoRoute
   ApiPetsPetIdDocumentsRoute: typeof ApiPetsPetIdDocumentsRoute
+  ApiAuthGithubIndexRoute: typeof ApiAuthGithubIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -348,6 +374,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDocumentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/github/': {
+      id: '/api/auth/github/'
+      path: '/api/auth/github'
+      fullPath: '/api/auth/github/'
+      preLoaderRoute: typeof ApiAuthGithubIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/github/callback': {
+      id: '/api/auth/github/callback'
+      path: '/api/auth/github/callback'
+      fullPath: '/api/auth/github/callback'
+      preLoaderRoute: typeof ApiAuthGithubCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/card/$token/photo': {
       id: '/api/card/$token/photo'
       path: '/api/card/$token/photo'
@@ -394,8 +434,10 @@ const rootRouteChildren: RootRouteChildren = {
   PrintPetIdRoute: PrintPetIdRoute,
   ApiCalendarTokenRoute: ApiCalendarTokenRoute,
   ApiDocumentsIdRoute: ApiDocumentsIdRoute,
+  ApiAuthGithubCallbackRoute: ApiAuthGithubCallbackRoute,
   ApiCardTokenPhotoRoute: ApiCardTokenPhotoRoute,
   ApiPetsPetIdDocumentsRoute: ApiPetsPetIdDocumentsRoute,
+  ApiAuthGithubIndexRoute: ApiAuthGithubIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

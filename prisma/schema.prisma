@@ -109,6 +109,8 @@ model User {
   dueSoonDays    Int        @default(30)
   theme          String     @default("forest")
   colorMode      String     @default("system")
+  githubId       String?    @unique
+  githubLogin    String?
   hiddenSections String[]   @default([])
   calendarToken  String     @unique @default(cuid())
   createdAt      DateTime   @default(now())

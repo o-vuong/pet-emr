@@ -11,7 +11,7 @@ const SESSION_DAYS = 30
 
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 
-function cookieSecure() {
+export function cookieSecure() {
   const v = process.env.COOKIE_SECURE
   return v === 'true' || v === '1'
 }

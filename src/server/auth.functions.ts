@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { loginSchema, signupSchema } from '~/lib/schemas'
 import { burnPasswordCheck, createSession, currentUser, destroySession, hashPassword, needsRehash, verifyPassword } from './auth'
 import { prisma } from './db'
+import { githubEnabled } from './github'
 import { limitSignIn, logSecurity } from './guard'
 
 export const getSessionUser = createServerFn({ method: 'GET' }).handler(async () => currentUser())
@@ -16,6 +17,8 @@ async function signupOpen() {
 }
 
 export const getSignupOpen = createServerFn({ method: 'GET' }).handler(signupOpen)
+
+export const getGithubEnabled = createServerFn({ method: 'GET' }).handler(async () => githubEnabled())
 
 const isDuplicate = (err: unknown) => err instanceof Error && 'code' in err && err.code === 'P2002'
 
